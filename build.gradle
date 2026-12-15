@@ -1,17 +1,13 @@
 plugins {
 	id 'java'
-	id 'org.springframework.boot' version '3.1.5'
-	id 'io.spring.dependency-management' version '1.1.3'
+	id 'org.springframework.boot' version '4.1.2'
+	id 'io.spring.dependency-management' version '1.1.7'
 	id "io.freefair.lombok" version "8.4"
-	id "org.hibernate.orm" version "6.3.1.Final"
 }
 
 ext {
 	telegrambotsVersion = '6.8.0'
-	logbackVersion = '1.4.8'
 	jaxbApiVersion = '2.3.1'
-	postgresqlDriverVersion = '42.6.0'
-	springOrmVersion = '6.0.13'
 }
 
 group = 'com.example'
@@ -21,26 +17,24 @@ java {
 	sourceCompatibility = '17'
 }
 
-
-
 repositories {
 	mavenCentral()
 }
 
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-flyway'
+	implementation(platform("me.paulschwarz:spring-dotenv-bom:5.0.1"))
+	developmentOnly("me.paulschwarz:springboot3-dotenv")
+	implementation 'org.flywaydb:flyway-database-postgresql'
+
+	runtimeOnly 'org.postgresql:postgresql'
 
 	implementation "org.telegram:telegrambots:$telegrambotsVersion"
 	implementation "org.telegram:telegrambotsextensions:$telegrambotsVersion"
 
-	implementation "ch.qos.logback:logback-classic:$logbackVersion"
-	implementation "ch.qos.logback:logback-core:$logbackVersion"
-
 	implementation group: 'javax.xml.bind', name: 'jaxb-api', version: jaxbApiVersion
-	implementation group: 'org.postgresql', name: 'postgresql', version: postgresqlDriverVersion
-	implementation group: 'org.springframework', name: 'spring-orm', version: springOrmVersion
-
-
 
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 

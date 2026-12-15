@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.skillbox.cryptobot.exception.ObtainingPriceException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.client.HttpClient;
@@ -28,14 +29,14 @@ public class BinanceClient {
                 .setSSLHostnameVerifier(new NoopHostnameVerifier())
                 .build();
     }
-    public double getBitcoinPrice() throws IOException {
+    public double getBitcoinPrice() {
         log.info("Performing client call to binanceApi to get bitcoin price");
         try {
             return mapper.readTree(EntityUtils.toString(httpClient.execute(httpGet).getEntity()))
                     .path("price").asDouble();
         } catch (IOException e) {
-            log.error("Error while getting price from binance", e);
-            throw e;
+            log.error("Error while getting price from Binance", e);
+            throw new ObtainingPriceException("Error while getting price from Binance");
         }
     }
 }
