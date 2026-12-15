@@ -1,0 +1,2 @@
+ALTER TABLE subscribers
+    ADD COLUMN last_notified_at TIMESTAMPTZ DEFAULT NULL;
