@@ -38,14 +38,13 @@ public class SubscriberService {
     }
 
     @Transactional
-    public BigDecimal setNewPrice(Long tlgId, BigDecimal price) {
+    public void setNewPrice(Long tlgId, BigDecimal price) {
         Subscriber subscriber = repository.findByTlgId(tlgId)
                 .orElseThrow(() -> new RuntimeException("Subscriber with id " + tlgId + " not found"));
         subscriber.setPrice(price);
         repository.save(subscriber);
         log.info(">>>>>>>> Set price for subscriber: {}, {}", subscriber.getTlgId(),
                 subscriber.getPrice());
-        return subscriber.getPrice();
     }
 
     @Transactional(readOnly = true)
@@ -80,7 +79,7 @@ public class SubscriberService {
     public void saveNotificationTime(Long tlgId, OffsetDateTime time) {
         Subscriber subscriber = repository.findByTlgId(tlgId)
                 .orElseThrow(() -> new RuntimeException("Subscriber with id " + tlgId + " not found"));
-        log.info(">>>>>>>> Save 'last notified at' for subscriber ", subscriber.getTlgId());
+        log.info(">>>>>>>> Save 'last notified at' for subscriber {}", subscriber.getTlgId());
         subscriber.setLastNotifiedAt(time);
         repository.save(subscriber);
     }

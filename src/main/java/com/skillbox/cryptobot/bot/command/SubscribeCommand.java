@@ -11,6 +11,7 @@ import org.telegram.telegrambots.meta.bots.AbsSender;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 
 import java.math.BigDecimal;
+import java.util.regex.Pattern;
 
 /**
  * Обработка команды подписки на курс валюты
@@ -22,6 +23,9 @@ public class SubscribeCommand implements IBotCommand {
 
     private final GetPriceCommand getPriceCommand;
     private final SubscriberService service;
+
+    private static final Pattern PRICE_PATTERN =
+            Pattern.compile("^\\d+(\\.\\d{1,8})?$");
 
     @Override
     public String getCommandIdentifier() {
@@ -36,12 +40,16 @@ public class SubscribeCommand implements IBotCommand {
     @Override
     public void processMessage(AbsSender absSender, Message message, String[] arguments) {
         getPriceCommand.processMessage(absSender, message, arguments);
-        BigDecimal price = service.setNewPrice(message.getFrom().getId(),
-                parsePrice(String.join(" ", arguments)));
+        BigDecimal price = parsePrice(String.join(" ", arguments));
         SendMessage answer = new SendMessage();
         answer.setChatId(message.getChatId());
-        answer.setText("New subscription for bitcoin price %s has been set successfully!"
-                .formatted(price));
+        if (price != null) {
+            service.setNewPrice(message.getFrom().getId(), price);
+            answer.setText("New subscription for bitcoin price %s has been set successfully!"
+                    .formatted(price));
+        } else {
+            answer.setText("Incorrect price format! Example: /subscribe 43200,12345");
+        }
         try {
             absSender.execute(answer);
         } catch (TelegramApiException e) {
@@ -50,14 +58,17 @@ public class SubscribeCommand implements IBotCommand {
     }
 
     private BigDecimal parsePrice(String bitcoinPrice) {
-        try {
-            String normalized = bitcoinPrice.trim()
-                    .replace(" ", "")
-                    .replace(',', '.');
+        if (bitcoinPrice == null) {
+            return null;
+        }
+        String normalized = bitcoinPrice.trim()
+                .replace(" ", "")
+                .replace(',', '.');
+        if (PRICE_PATTERN.matcher(normalized).matches()) {
             return new BigDecimal(normalized);
-        } catch (NumberFormatException e) {
-            log.error("Error occurred while parsing bitcoin price: {}", bitcoinPrice, e);
-            throw new IllegalArgumentException("Invalid bitcoin price format: " + bitcoinPrice);
+        } else {
+            log.error("Error occurred while parsing bitcoin price: {}", bitcoinPrice);
+            return null;
         }
     }
 }
